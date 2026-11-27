@@ -67,14 +67,16 @@ def dias_semana_de_texto(dias_clase):
 
 def revisar_atraso(vto, fecha_pago, dias_clase):
     """
-    Pago atrasado = después del vto hubo una clase del alumno antes del día en que paga.
+    Pago atrasado = desde el día del vto (inclusive) hubo una clase del alumno antes del día en que paga.
     (Vence el lunes 4 y viene los miércoles: si paga el miércoles 6 está en término.
-    Vence el lunes 4, viene el martes 5 y paga el jueves 7: atrasado.)
-    El día del vto y el día del pago no cuentan como clase "sin pagar".
+    Vence el lunes 4, viene el martes 5 y paga el jueves 7: atrasado.
+    Vence el lunes 4, viene lunes y miércoles y paga el miércoles 6: atrasado, porque el lunes 4
+    tuvo clase y ya podía pagar ese día.)
+    El día del vto SÍ cuenta como clase "sin pagar"; el día del pago no.
     Devuelve (estado, fecha_de_la_clase):
       'sin_fechas'  vto o fecha de pago vacíos/inválidos
-      'en_termino'  paga hasta el vto, o no tuvo clase entre el vto y el pago
-      'atrasado'    tuvo clase entre el vto y el pago (devuelve la primera)
+      'en_termino'  paga hasta el vto, o no tuvo clase desde el vto hasta el día anterior al pago
+      'atrasado'    tuvo clase desde el vto hasta el día anterior al pago (devuelve la primera)
       'sin_dias'    paga después del vto pero no se sabe qué días viene
     """
     dt_vto = vto if isinstance(vto, date) else parsear_fecha(vto) if vto else None
@@ -86,7 +88,7 @@ def revisar_atraso(vto, fecha_pago, dias_clase):
     dias = dias_semana_de_texto(dias_clase)
     if dias is None:
         return "sin_dias", None
-    d = dt_vto + timedelta(days=1)
+    d = dt_vto  # el día del vto cuenta: si ese día tuvo clase, ya podía pagar
     while d < dt_pago:
         if d.weekday() in dias:
             return "atrasado", d
